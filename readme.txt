@@ -1,10 +1,10 @@
-=== CodeCaste Media and Safe SVG File Upload Rules ===
+=== Media and Safe SVG File Upload Rules by CodeCaste ===
 Contributors: codecaste
 Tags: upload, media, file size, svg, security
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Set upload size limits, block file types, and safely allow SVG uploads. Works wi
 
 == Description ==
 
-**CodeCaste Media and Safe SVG File Upload Rules** lets you decide which files can be uploaded to your site and how big they can be. You set the rules once, and they are applied everywhere files can come in.
+**Media and Safe SVG File Upload Rules by CodeCaste** lets you decide which files can be uploaded to your site and how big they can be. You set the rules once, and they are applied everywhere files can come in.
 
 = What you can do =
 
@@ -125,6 +125,9 @@ Always check that the function exists first, for example `if ( function_exists( 
 
 == Changelog ==
 
+= 1.0.1 =
+* Renamed plugin to "Media and Safe SVG File Upload Rules by CodeCaste" for consistent branding across CodeCaste plugins.
+
 = 1.0.0 =
 * First release.
 * Default size limit for all files, plus per-file-type limits and blocking.
@@ -134,6 +137,9 @@ Always check that the function exists first, for example `if ( function_exists( 
 * Clear error messages, one Save button and a developer API.
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+Plugin display name updated for consistent CodeCaste branding.
 
 = 1.0.0 =
 First release.

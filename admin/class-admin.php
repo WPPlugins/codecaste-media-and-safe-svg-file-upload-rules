@@ -203,7 +203,7 @@ class Admin {
 							</svg>
 						</div>
 						<div>
-							<h1><?php esc_html_e( 'CodeCaste Media and Safe SVG File Upload Rules', 'codecaste-media-and-safe-svg-file-upload-rules' ); ?></h1>
+							<h1><?php esc_html_e( 'Media and Safe SVG File Upload Rules by CodeCaste', 'codecaste-media-and-safe-svg-file-upload-rules' ); ?></h1>
 							<p><?php esc_html_e( 'Central size limits, extension rules and SVG security.', 'codecaste-media-and-safe-svg-file-upload-rules' ); ?></p>
 						</div>
 					</div>
