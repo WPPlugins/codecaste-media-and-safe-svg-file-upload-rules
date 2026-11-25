@@ -111,6 +111,7 @@ class Admin {
 				'saveRuleNonce'     => wp_create_nonce( 'gupc_save_rule_nonce' ),
 				'initialRules'      => $this->actions->rules_for_js(),
 				'standardExts'      => Policy_Repository::standard_extensions(),
+				'resolutionPresets' => Policy_Repository::resolution_presets(),
 				'confirmDeleteRule' => __( 'The rule will be removed and the global default will apply.', 'codecaste-media-and-safe-svg-file-upload-rules' ),
 				'errorGeneric'      => __( 'An error occurred while processing your request.', 'codecaste-media-and-safe-svg-file-upload-rules' ),
 			)

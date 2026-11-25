@@ -24,6 +24,7 @@ final class Decision {
 	const REASON_FILE_TYPE_DISALLOWED      = 'file_type_disallowed';
 	const REASON_EXTENSION_BLOCKED         = 'extension_blocked';
 	const REASON_FILE_TOO_LARGE            = 'file_too_large';
+	const REASON_RESOLUTION_EXCEEDED       = 'resolution_exceeded';
 	const REASON_SVG_DISABLED              = 'svg_uploads_disabled';
 	const REASON_SVG_SANITIZATION_FAILED   = 'svg_sanitization_failed';
 	const REASON_SVG_SANITIZER_UNAVAILABLE = 'svg_sanitizer_unavailable';

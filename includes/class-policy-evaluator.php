@@ -195,7 +195,20 @@ class Policy_Evaluator {
 				return Decision::reject( Decision::REASON_FILE_TOO_LARGE, $msg, $file_info, $effective_limit, $rule_id, $route );
 			}
 
+			$resolution_decision = $this->check_resolution( $rule, $file_info, $tmp_name, $effective_limit, $route );
+			if ( null !== $resolution_decision ) {
+				return $resolution_decision;
+			}
+
 			return Decision::allow( $file_info, $effective_limit, $rule_id, $route, array( 'rule_type' => 'extension_override' ) );
+		}
+
+		// A rule without its own size limit can still restrict image resolution.
+		if ( $rule && ! empty( $rule['enabled'] ) && empty( $rule['blocked'] ) ) {
+			$resolution_decision = $this->check_resolution( $rule, $file_info, $tmp_name, 0, $route );
+			if ( null !== $resolution_decision ) {
+				return $resolution_decision;
+			}
 		}
 
 		// 5. Precedence Level 4: Global Default Size Limit
@@ -206,6 +219,94 @@ class Policy_Evaluator {
 		}
 
 		return Decision::allow( $file_info, $global_limit, 'global_default', $route, array( 'rule_type' => 'global_default' ) );
+	}
+
+	/**
+	 * Check an image against the rule's maximum width and height (in pixels).
+	 *
+	 * @param array  $rule            Extension rule.
+	 * @param array  $file_info       File information array.
+	 * @param string $tmp_name        Path to the uploaded file.
+	 * @param int    $effective_limit Size limit in bytes (for the decision record).
+	 * @param string $route           Upload route.
+	 * @return Decision|null Rejection decision, or null when the image is within limits or cannot be measured.
+	 */
+	private function check_resolution( array $rule, array $file_info, $tmp_name, $effective_limit, $route ) {
+		$max_width  = isset( $rule['max_width'] ) ? (int) $rule['max_width'] : 0;
+		$max_height = isset( $rule['max_height'] ) ? (int) $rule['max_height'] : 0;
+		if ( ( $max_width <= 0 && $max_height <= 0 ) || '' === $tmp_name || ! file_exists( $tmp_name ) || ! is_readable( $tmp_name ) ) {
+			return null;
+		}
+
+		// Only raster images have pixel dimensions; anything else (SVG, PDF, video) is skipped.
+		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- getimagesize() warns on non-image files.
+		$dimensions = @getimagesize( $tmp_name );
+		if ( ! is_array( $dimensions ) || empty( $dimensions[0] ) || empty( $dimensions[1] ) ) {
+			return null;
+		}
+
+		$width  = (int) $dimensions[0];
+		$height = (int) $dimensions[1];
+		if ( ( $max_width > 0 && $width > $max_width ) || ( $max_height > 0 && $height > $max_height ) ) {
+			$file_info['width']  = $width;
+			$file_info['height'] = $height;
+			return Decision::reject(
+				Decision::REASON_RESOLUTION_EXCEEDED,
+				$this->msg_resolution( $file_info, $max_width, $max_height ),
+				$file_info,
+				$effective_limit,
+				isset( $rule['id'] ) ? $rule['id'] : null,
+				$route,
+				array(
+					'image_width'  => $width,
+					'image_height' => $height,
+					'max_width'    => $max_width,
+					'max_height'   => $max_height,
+				)
+			);
+		}
+		return null;
+	}
+
+	/**
+	 * Message for an image whose resolution exceeds the rule.
+	 *
+	 * @param array $file_info  File information (extension, width, height).
+	 * @param int   $max_width  Maximum width in pixels (0 = no limit).
+	 * @param int   $max_height Maximum height in pixels (0 = no limit).
+	 * @return string Rejection message.
+	 */
+	public function msg_resolution( array $file_info, $max_width, $max_height ) {
+		$ext   = ! empty( $file_info['extension'] ) ? strtoupper( (string) $file_info['extension'] ) : '';
+		$label = '' !== $ext ? sprintf( /* translators: %s: file extension, e.g. PNG */ __( '%s images', 'codecaste-media-and-safe-svg-file-upload-rules' ), $ext ) : __( 'this image type', 'codecaste-media-and-safe-svg-file-upload-rules' );
+
+		if ( $max_width > 0 && $max_height > 0 ) {
+			/* translators: 1: max width, 2: max height */
+			$limit = sprintf( __( '%1$d × %2$d px', 'codecaste-media-and-safe-svg-file-upload-rules' ), (int) $max_width, (int) $max_height );
+		} elseif ( $max_width > 0 ) {
+			/* translators: %d: max width */
+			$limit = sprintf( __( 'a width of %d px', 'codecaste-media-and-safe-svg-file-upload-rules' ), (int) $max_width );
+		} else {
+			/* translators: %d: max height */
+			$limit = sprintf( __( 'a height of %d px', 'codecaste-media-and-safe-svg-file-upload-rules' ), (int) $max_height );
+		}
+
+		if ( ! empty( $file_info['width'] ) && ! empty( $file_info['height'] ) ) {
+			return sprintf(
+				/* translators: 1: image resolution, 2: maximum resolution, 3: file type label */
+				__( 'Upload failed: the image resolution (%1$d × %2$d px) is larger than the maximum allowed for %4$s (%3$s). Please resize the image and try again.', 'codecaste-media-and-safe-svg-file-upload-rules' ),
+				(int) $file_info['width'],
+				(int) $file_info['height'],
+				$limit,
+				$label
+			);
+		}
+		return sprintf(
+			/* translators: 1: maximum resolution, 2: file type label */
+			__( 'Upload failed: the image resolution is larger than the maximum allowed for %2$s (%1$s). Please resize the image and try again.', 'codecaste-media-and-safe-svg-file-upload-rules' ),
+			$limit,
+			$label
+		);
 	}
 
 	/**
@@ -233,7 +334,7 @@ class Policy_Evaluator {
 		if ( isset( $file_info['file_size'] ) && (int) $file_info['file_size'] > 0 ) {
 			return sprintf(
 				/* translators: 1: file size, 2: maximum size, 3: file type label */
-				__( 'The file size (%1$s) exceeds the maximum allowed size of %2$s for %3$s.', 'codecaste-media-and-safe-svg-file-upload-rules' ),
+				__( 'Upload failed: the file size (%1$s) is larger than the %2$s limit set for %3$s. Please reduce the file size and try again.', 'codecaste-media-and-safe-svg-file-upload-rules' ),
 				Settings::format_bytes( (int) $file_info['file_size'] ),
 				Settings::format_bytes( (int) $limit ),
 				$label
@@ -241,7 +342,7 @@ class Policy_Evaluator {
 		}
 		return sprintf(
 			/* translators: 1: maximum size, 2: file type label */
-			__( 'The file exceeds the maximum allowed size of %1$s for %2$s.', 'codecaste-media-and-safe-svg-file-upload-rules' ),
+			__( 'Upload failed: the file is larger than the %1$s limit set for %2$s. Please reduce the file size and try again.', 'codecaste-media-and-safe-svg-file-upload-rules' ),
 			Settings::format_bytes( (int) $limit ),
 			$label
 		);

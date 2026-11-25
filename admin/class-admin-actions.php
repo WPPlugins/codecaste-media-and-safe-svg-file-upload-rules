@@ -67,6 +67,8 @@ class Admin_Actions {
 				'ext'     => isset( $r['extension'] ) ? $r['extension'] : '',
 				'al'      => ! empty( $r['aliases'] ) && is_array( $r['aliases'] ) ? array_values( $r['aliases'] ) : array(),
 				'mb'      => $mb,
+				'w'       => isset( $r['max_width'] ) ? (int) $r['max_width'] : 0,
+				'h'       => isset( $r['max_height'] ) ? (int) $r['max_height'] : 0,
 				'blocked' => ! empty( $r['blocked'] ),
 				'on'      => ! empty( $r['enabled'] ),
 				'note'    => ! empty( $r['description'] ) ? $r['description'] : '',

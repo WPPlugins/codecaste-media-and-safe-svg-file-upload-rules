@@ -421,8 +421,46 @@
 		$$('select[name="rule[extension]"]', root || document).forEach(enhanceSelect);
 	}
 
+	function presetFor(r) {
+		var presets = cfg.resolutionPresets || {};
+		if (!(r.w > 0 || r.h > 0)) return '';
+		var key = r.w + 'x' + r.h;
+		return Object.prototype.hasOwnProperty.call(presets, key) ? key : 'custom';
+	}
+
+	function resolutionSelect(r) {
+		var presets = cfg.resolutionPresets || {};
+		var cur = presetFor(r);
+		var dis = r.blocked ? ' disabled' : '';
+		var html = '<select class=\"gupc-res-select err\" name=\"rule[resolution]\"' + dis + '>';
+		html += '<option value=\"\"' + (cur === '' ? ' selected' : '') + '>No resolution limit</option>';
+		Object.keys(presets).forEach(function(k) {
+			html += '<option value=\"' + esc(k) + '\"' + (cur === k ? ' selected' : '') + '>' + esc(presets[k]) + '</option>';
+		});
+		html += '<option value=\"custom\"' + (cur === 'custom' ? ' selected' : '') + '>Custom\u2026</option></select>';
+		html += '<div class=\"gupc-size-group gupc-res-custom\"' + (cur === 'custom' ? '' : ' hidden') + '>' +
+			'<input type=\"number\" class=\"erw\" name=\"rule[max_width]\" value=\"' + (r.w > 0 ? r.w : '') + '\" step=\"1\" min=\"1\" max=\"100000\" placeholder=\"Width (px)\" aria-label=\"Maximum width in pixels\"' + (cur === 'custom' && !r.blocked ? '' : ' disabled') + '>' +
+			'<input type=\"number\" class=\"erh\" name=\"rule[max_height]\" value=\"' + (r.h > 0 ? r.h : '') + '\" step=\"1\" min=\"1\" max=\"100000\" placeholder=\"Height (px)\" aria-label=\"Maximum height in pixels\"' + (cur === 'custom' && !r.blocked ? '' : ' disabled') + '>' +
+			'</div>';
+		return html;
+	}
+
+	// Show the width/height boxes only when "Custom" is chosen.
+	function syncResolutionFields(select, blocked) {
+		if (!select) return;
+		var wrap = select.parentNode.querySelector('.gupc-res-custom');
+		if (!wrap) return;
+		var custom = select.value === 'custom' && !blocked;
+		if (custom) { wrap.removeAttribute('hidden'); } else { wrap.setAttribute('hidden', ''); }
+		$$('input', wrap).forEach(function(inp) { inp.disabled = !custom; });
+	}
+
 	function renderRuleRow(r) {
-		var sz = r.blocked ? '<span class="gupc-bd gupc-bd-bad">Blocked</span>' : '<b>' + fmt(r.mb) + '</b>';
+		var resTxt = '';
+		if (!r.blocked && (r.w > 0 || r.h > 0)) {
+			resTxt = '<br><small>' + (r.w > 0 && r.h > 0 ? 'max ' + r.w + ' \u00d7 ' + r.h + ' px' : (r.w > 0 ? 'max width ' + r.w + ' px' : 'max height ' + r.h + ' px')) + '</small>';
+		}
+		var sz = r.blocked ? '<span class="gupc-bd gupc-bd-bad">Blocked</span>' : '<b>' + fmt(r.mb) + '</b>' + resTxt;
 		var st = r.on
 			? '<span class="gupc-bd gupc-bd-ok">Active</span>'
 			: '<span class="gupc-bd gupc-bd-n">Disabled</span>';
@@ -468,6 +506,7 @@
 							'</select>' +
 						'</div>' +
 					'</div>' +
+					'<div><label class="gupc-lbl">Maximum resolution (images only)</label>' + resolutionSelect(r) + '</div>' +
 					'<div class="gupc-full"><label class="gupc-lbl">Note</label><input type="text" name="rule[description]" value="' + esc(r.note) + '"></div>' +
 				'</div>' +
 				'<div class="gupc-edit-actions">' +
@@ -607,6 +646,9 @@
 
 		// Block checkbox within inline edit form disables size inputs
 		listContainer.addEventListener('change', function(e) {
+			if (e.target.classList.contains('err')) {
+				syncResolutionFields(e.target, false);
+			}
 			if (e.target.classList.contains('eb')) {
 				var form = e.target.closest('form');
 				if (form) {
@@ -614,6 +656,11 @@
 					var eu = $('.eu', form);
 					if (ev) { ev.disabled = e.target.checked; ev.required = !e.target.checked; }
 					if (eu) eu.disabled = e.target.checked;
+					var err = $('.err', form);
+					if (err) {
+						err.disabled = e.target.checked;
+						syncResolutionFields(err, e.target.checked);
+					}
 				}
 			}
 		});
@@ -673,7 +720,19 @@
 		rb.onchange = function() {
 			rs.disabled = ru.disabled = this.checked;
 			addSize.style.opacity = this.checked ? '0.5' : '1';
+			var rr = $('#rr');
+			var addRes = $('#addRes');
+			if (rr) {
+				rr.disabled = this.checked;
+				syncResolutionFields(rr, this.checked);
+			}
+			if (addRes) addRes.style.opacity = this.checked ? '0.5' : '1';
 		};
+	}
+
+	var addResSelect = $('#rr');
+	if (addResSelect) {
+		addResSelect.addEventListener('change', function() { syncResolutionFields(addResSelect, rb && rb.checked); });
 	}
 
 	// Add Rule Form: save over AJAX so the page does not reload.

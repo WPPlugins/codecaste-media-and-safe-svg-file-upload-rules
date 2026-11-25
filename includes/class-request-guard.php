@@ -91,6 +91,13 @@ class Request_Guard {
 		$cmd    = isset( $_REQUEST['cmd'] ) ? sanitize_key( wp_unslash( $_REQUEST['cmd'] ) ) : '';
 		// phpcs:enable
 
+		// Media Library / media modal uploads are checked by the wp_handle_upload_prefilter hook, which returns the
+		// rejection message in a normal response the uploader can display. Rejecting here with HTTP 400 would make the
+		// uploader show a generic "server cannot process the image" error instead of the real reason.
+		if ( 'upload-attachment' === $action ) {
+			return true;
+		}
+
 		// WordPress core: plugin/theme installation from ZIP and importers are not media uploads.
 		if ( in_array( $action, array( 'upload-plugin', 'upload-theme' ), true ) ) {
 			return true;

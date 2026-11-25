@@ -38,6 +38,23 @@ class Policy_Repository {
 	}
 
 	/**
+	 * Resolution presets offered in the rule form dropdown.
+	 *
+	 * @return array Value ("WIDTHxHEIGHT") => label.
+	 */
+	public static function resolution_presets() {
+		return array(
+			'512x512'   => __( '512 × 512 px (Icon)', 'codecaste-media-and-safe-svg-file-upload-rules' ),
+			'1080x1080' => __( '1080 × 1080 px (Square)', 'codecaste-media-and-safe-svg-file-upload-rules' ),
+			'1280x720'  => __( '1280 × 720 px (HD)', 'codecaste-media-and-safe-svg-file-upload-rules' ),
+			'1920x1080' => __( '1920 × 1080 px (Full HD)', 'codecaste-media-and-safe-svg-file-upload-rules' ),
+			'2560x1440' => __( '2560 × 1440 px (QHD / 2K)', 'codecaste-media-and-safe-svg-file-upload-rules' ),
+			'2560x2560' => __( '2560 × 2560 px (WordPress large-image size)', 'codecaste-media-and-safe-svg-file-upload-rules' ),
+			'3840x2160' => __( '3840 × 2160 px (4K UHD)', 'codecaste-media-and-safe-svg-file-upload-rules' ),
+		);
+	}
+
+	/**
 	 * Standard file extensions offered in the "Add rule" dropdown, grouped by type.
 	 *
 	 * @return array Group label => list of extensions.
@@ -163,7 +180,7 @@ class Policy_Repository {
 	 */
 	public function save_rule( array $data ) {
 		// Scalar fields must be scalars; reject malformed (e.g. array-style) input instead of guessing.
-		foreach ( array( 'extension', 'id', 'size_value', 'size_unit', 'max_size_val', 'max_size_unit', 'max_size_bytes', 'description' ) as $scalar_key ) {
+		foreach ( array( 'extension', 'id', 'size_value', 'size_unit', 'max_size_val', 'max_size_unit', 'max_size_bytes', 'max_width', 'max_height', 'resolution', 'description' ) as $scalar_key ) {
 			if ( isset( $data[ $scalar_key ] ) && ! is_scalar( $data[ $scalar_key ] ) ) {
 				return false;
 			}
@@ -235,11 +252,34 @@ class Policy_Repository {
 		// Sanity ceiling: 100 GB.
 		$max_size_bytes = min( max( 0, (int) $max_size_bytes ), 100 * Settings::BYTES_PER_GB );
 
+		// Optional image resolution limits in pixels (0 = no limit). Not used for blocked extensions.
+		$max_width  = 0;
+		$max_height = 0;
+		if ( ! $is_blocked ) {
+			$max_width  = isset( $data['max_width'] ) && '' !== trim( (string) $data['max_width'] ) ? (int) $data['max_width'] : 0;
+			$max_height = isset( $data['max_height'] ) && '' !== trim( (string) $data['max_height'] ) ? (int) $data['max_height'] : 0;
+			// A preset chosen from the dropdown ("1920x1080") overrides the custom width and height fields.
+			if ( isset( $data['resolution'] ) ) {
+				$choice = (string) $data['resolution'];
+				if ( 'custom' !== $choice ) {
+					$max_width  = 0;
+					$max_height = 0;
+					if ( isset( self::resolution_presets()[ $choice ] ) ) {
+						list( $max_width, $max_height ) = array_map( 'intval', explode( 'x', $choice ) );
+					}
+				}
+			}
+			$max_width  = min( max( 0, $max_width ), 100000 );
+			$max_height = min( max( 0, $max_height ), 100000 );
+		}
+
 		$clean_rule = array(
 			'id'             => $rule_id,
 			'extension'      => $extension,
 			'aliases'        => $aliases,
 			'max_size_bytes' => $max_size_bytes,
+			'max_width'      => $max_width,
+			'max_height'     => $max_height,
 			'blocked'        => $is_blocked,
 			'enabled'        => ! isset( $data['enabled'] ) || ( ! empty( $data['enabled'] ) && '0' !== (string) $data['enabled'] ),
 			'description'    => isset( $data['description'] ) ? sanitize_text_field( $data['description'] ) : '',

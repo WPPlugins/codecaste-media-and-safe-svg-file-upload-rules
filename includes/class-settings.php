@@ -176,16 +176,24 @@ final class Settings {
 	 */
 	public static function format_bytes( $bytes, $precision = 2 ) {
 		$bytes = max( 0, (int) $bytes );
+		$unit  = 'B';
+		$value = $bytes;
 		if ( $bytes >= self::BYTES_PER_GB ) {
-			return sprintf( '%.*f GB', $precision, $bytes / self::BYTES_PER_GB );
+			$value = $bytes / self::BYTES_PER_GB;
+			$unit  = 'GB';
+		} elseif ( $bytes >= self::BYTES_PER_MB ) {
+			$value = $bytes / self::BYTES_PER_MB;
+			$unit  = 'MB';
+		} elseif ( $bytes >= self::BYTES_PER_KB ) {
+			$value = $bytes / self::BYTES_PER_KB;
+			$unit  = 'KB';
 		}
-		if ( $bytes >= self::BYTES_PER_MB ) {
-			return sprintf( '%.*f MB', $precision, $bytes / self::BYTES_PER_MB );
+		if ( 'B' === $unit ) {
+			return sprintf( '%d B', $bytes );
 		}
-		if ( $bytes >= self::BYTES_PER_KB ) {
-			return sprintf( '%.*f KB', $precision, $bytes / self::BYTES_PER_KB );
-		}
-		return sprintf( '%d B', $bytes );
+		// Trim trailing zeros so 5.00 KB reads as 5 KB.
+		$number = rtrim( rtrim( sprintf( '%.*f', $precision, $value ), '0' ), '.' );
+		return $number . ' ' . $unit;
 	}
 
 	/**

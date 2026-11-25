@@ -3,7 +3,7 @@
  * Plugin Name:       Media and Safe SVG File Upload Rules by CodeCaste
  * Plugin URI:        https://wordpress.org/plugins/codecaste-media-and-safe-svg-file-upload-rules/
  * Description:       Centralized file upload size limits, extension rules, and pre-storage security enforcement across WordPress upload workflows.
- * Version:           1.0.1
+ * Version:           1.0.2
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            CodeCaste
@@ -20,7 +20,7 @@ namespace GlobalUploadPolicyController;
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'GUPC_VERSION', '1.0.1' );
+define( 'GUPC_VERSION', '1.0.2' );
 define( 'GUPC_DB_VERSION', '1.0.0' );
 define( 'GUPC_PLUGIN_FILE', __FILE__ );
 define( 'GUPC_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );

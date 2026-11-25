@@ -124,6 +124,22 @@ $gupc_existing_rules = array_keys( $gupc_rules );
 				</div>
 			</div>
 
+			<div id="addRes">
+				<label class="gupc-lbl" for="rr"><?php esc_html_e( 'Maximum resolution (images only)', 'codecaste-media-and-safe-svg-file-upload-rules' ); ?></label>
+				<select id="rr" class="gupc-res-select" name="rule[resolution]">
+					<option value=""><?php esc_html_e( 'No resolution limit', 'codecaste-media-and-safe-svg-file-upload-rules' ); ?></option>
+					<?php foreach ( Policy_Repository::resolution_presets() as $gupc_res_value => $gupc_res_label ) : ?>
+						<option value="<?php echo esc_attr( $gupc_res_value ); ?>"><?php echo esc_html( $gupc_res_label ); ?></option>
+					<?php endforeach; ?>
+					<option value="custom"><?php esc_html_e( 'Custom…', 'codecaste-media-and-safe-svg-file-upload-rules' ); ?></option>
+				</select>
+				<div class="gupc-size-group gupc-res-custom" id="resCustom" hidden>
+					<input type="number" id="rw" name="rule[max_width]" step="1" min="1" max="100000" inputmode="numeric" placeholder="<?php esc_attr_e( 'Width (px)', 'codecaste-media-and-safe-svg-file-upload-rules' ); ?>" aria-label="<?php esc_attr_e( 'Maximum width in pixels', 'codecaste-media-and-safe-svg-file-upload-rules' ); ?>" disabled>
+					<input type="number" id="rh" name="rule[max_height]" step="1" min="1" max="100000" inputmode="numeric" placeholder="<?php esc_attr_e( 'Height (px)', 'codecaste-media-and-safe-svg-file-upload-rules' ); ?>" aria-label="<?php esc_attr_e( 'Maximum height in pixels', 'codecaste-media-and-safe-svg-file-upload-rules' ); ?>" disabled>
+				</div>
+				<p class="gupc-hint"><?php esc_html_e( 'Larger images are rejected. Choose Custom to set your own width and height.', 'codecaste-media-and-safe-svg-file-upload-rules' ); ?></p>
+			</div>
+
 			<div class="gupc-row gupc-row-clean gupc-row-align-end">
 				<div>
 					<b><?php esc_html_e( 'Block this extension', 'codecaste-media-and-safe-svg-file-upload-rules' ); ?></b>

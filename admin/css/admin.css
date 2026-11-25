@@ -798,3 +798,8 @@
 .gupc-combo-opt.is-disabled { color: var(--mute); opacity: .55; cursor: not-allowed; }
 .gupc-combo-opt[hidden], .gupc-combo-group[hidden], .gupc-combo-empty[hidden] { display: none; }
 .gupc-combo-empty { padding: 12px; color: var(--mute); font-size: 13px; }
+
+/* Resolution preset dropdown */
+#gupc-app .gupc-res-select { width: 100%; max-width: 320px; }
+#gupc-app .gupc-res-custom { margin-top: 8px; }
+#gupc-app .gupc-res-custom[hidden] { display: none; }
