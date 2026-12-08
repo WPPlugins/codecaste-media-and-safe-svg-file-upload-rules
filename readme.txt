@@ -1,18 +1,18 @@
-=== Media and Safe SVG File Upload Rules by CodeCaste ===
+=== Media and Safe SVG File Upload Rules ===
 Contributors: codecaste
-Tags: upload, media, file size, svg, security
+Tags: upload restrictions, media restrictions, file size limit, file type restriction, safe svg
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 1.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Control upload size limits, file types, image resolution, and safe SVG uploads across WordPress.
+Media upload restrictions made simple: set file size limits, block file types, limit image resolution and allow safe SVG uploads.
 
 == Description ==
 
-**Media and Safe SVG File Upload Rules by CodeCaste** lets you decide which files can be uploaded to your site and how big they can be. You set the rules once, and they are applied everywhere files can come in.
+**Media and Safe SVG File Upload Rules** is a media upload restrictions plugin. It lets you set file size limits, restrict file types, limit image resolution and allow SVG uploads safely. You set the rules once, and they are applied everywhere files can come in.
 
 = What you can do =
 
@@ -30,11 +30,19 @@ Rules cover the Media Library, the block editor, REST API uploads and files Word
 == Installation ==
 
 1. Upload the plugin folder to `/wp-content/plugins/`, or install it from **Plugins → Add New**.
-2. Activate **Media and Safe SVG File Upload Rules by CodeCaste**.
-3. Open **Settings → Upload Rules**.
+2. Activate **Media and Safe SVG File Upload Rules**.
+3. Open **Media upload restrictions** in the admin menu.
 4. Set the global size limit and add any per-type rules you need.
 
 == Frequently Asked Questions ==
+
+= How do I restrict file uploads in WordPress? =
+
+Open **Media upload restrictions**, set a default size limit, then add an extension rule to give a file type its own size limit, an image resolution limit, or to block it completely.
+
+= Can I restrict media uploads by file type or size? =
+
+Yes. You can set one file size limit for every file, a separate limit for each file type, and block any file type.
 
 = Does this replace WordPress upload limits? =
 
@@ -60,6 +68,18 @@ Yes. On each image extension rule you can set a maximum width and/or height usin
 
 == Changelog ==
 
+= 1.0.4 =
+* Renamed plugin display name to "Media and Safe SVG File Upload Rules" (removed "by CodeCaste" from the title).
+* SVG uploads now respect only the SVG size setting, not the global default size limit.
+* Resolution limits apply correctly when a rule has no separate size override.
+* SVG parse size follows the configured SVG size limit.
+
+= 1.0.3 =
+* Improved plugin tags, short description and help text so the plugin is easier to find.
+* Corrected the settings location in the installation steps.
+* Added JSON and XML to the extension rules list. These file types are allowed only after you create a rule for them, and are blocked again if you block the rule or delete it.
+* Added a "More Plugins" tab with one-click install/activate for Unused Media Usage Audit by CodeCaste.
+
 = 1.0.2 =
 * Added optional maximum image resolution per file type (presets or custom width/height).
 * Media Library uploads now show the real rejection reason instead of a generic server error.
@@ -75,6 +95,12 @@ Yes. On each image extension rule you can set a maximum width and/or height usin
 * Rules apply to the Media Library, REST API and sideloaded files.
 
 == Upgrade Notice ==
+
+= 1.0.4 =
+Display name updated; SVG size and image resolution handling improved.
+
+= 1.0.3 =
+Adds a More Plugins tab.
 
 = 1.0.2 =
 Adds optional image resolution limits per file type and clearer Media Library rejection messages.

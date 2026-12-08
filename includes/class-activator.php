@@ -26,7 +26,7 @@ class Activator {
 		if ( version_compare( PHP_VERSION, '7.4', '<' ) ) {
 			deactivate_plugins( GUPC_PLUGIN_BASENAME );
 			wp_die(
-				esc_html__( 'Media and Safe SVG File Upload Rules by CodeCaste requires PHP 7.4 or higher.', 'codecaste-media-and-safe-svg-file-upload-rules' ),
+				esc_html__( 'Media and Safe SVG File Upload Rules requires PHP 7.4 or higher.', 'codecaste-media-and-safe-svg-file-upload-rules' ),
 				esc_html__( 'Plugin Activation Error', 'codecaste-media-and-safe-svg-file-upload-rules' ),
 				array( 'back_link' => true )
 			);
@@ -36,7 +36,7 @@ class Activator {
 		if ( isset( $GLOBALS['wp_version'] ) && version_compare( $GLOBALS['wp_version'], '6.0', '<' ) ) {
 			deactivate_plugins( GUPC_PLUGIN_BASENAME );
 			wp_die(
-				esc_html__( 'Media and Safe SVG File Upload Rules by CodeCaste requires WordPress 6.0 or higher.', 'codecaste-media-and-safe-svg-file-upload-rules' ),
+				esc_html__( 'Media and Safe SVG File Upload Rules requires WordPress 6.0 or higher.', 'codecaste-media-and-safe-svg-file-upload-rules' ),
 				esc_html__( 'Plugin Activation Error', 'codecaste-media-and-safe-svg-file-upload-rules' ),
 				array( 'back_link' => true )
 			);

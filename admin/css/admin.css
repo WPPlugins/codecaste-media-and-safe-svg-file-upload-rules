@@ -803,3 +803,16 @@
 #gupc-app .gupc-res-select { width: 100%; max-width: 320px; }
 #gupc-app .gupc-res-custom { margin-top: 8px; }
 #gupc-app .gupc-res-custom[hidden] { display: none; }
+
+/* ── Suggested plugins (More Plugins tab) ───────────────────────────────── */
+.gupc-savebar[hidden] { display: none; }
+.gupc-suggest-grid { display: flex; flex-wrap: wrap; gap: 20px; }
+.gupc-suggest-card { width: 340px; max-width: 100%; box-sizing: border-box; text-align: center; margin-bottom: 0; }
+.gupc-suggest-logo img { width: 128px; height: 128px; object-fit: contain; border-radius: 8px; }
+.gupc-suggest-fallback { font-size: 96px; width: 96px; height: 96px; color: var(--mute); }
+.gupc-suggest-card h3 { margin: 14px 0 8px; font-size: 15px; font-weight: 700; color: var(--ink); }
+.gupc-suggest-card p { margin: 0 0 18px; font-size: 13.5px; line-height: 1.5; color: var(--mute); }
+.gupc-suggest-actions { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; }
+.gupc-suggest-actions .gupc-btn { text-decoration: none; }
+.gupc-suggest-learn { font-size: 13.5px; }
+.gupc-suggest-active { font-weight: 600; color: var(--ok); }

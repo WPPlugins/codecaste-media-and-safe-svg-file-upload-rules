@@ -96,7 +96,7 @@ class Admin {
 		wp_enqueue_script(
 			'gupc-admin-js',
 			GUPC_PLUGIN_URL . 'admin/js/admin.js',
-			array(),
+			array( 'updates' ),
 			GUPC_VERSION,
 			true
 		);
@@ -113,6 +113,9 @@ class Admin {
 				'standardExts'      => Policy_Repository::standard_extensions(),
 				'resolutionPresets' => Policy_Repository::resolution_presets(),
 				'confirmDeleteRule' => __( 'The rule will be removed and the global default will apply.', 'codecaste-media-and-safe-svg-file-upload-rules' ),
+				'pluginInstalling'  => __( 'Installing...', 'codecaste-media-and-safe-svg-file-upload-rules' ),
+				'pluginActivate'    => __( 'Activate plugin', 'codecaste-media-and-safe-svg-file-upload-rules' ),
+				'pluginFailed'      => __( 'Install failed. Try again or install from Plugins > Add New.', 'codecaste-media-and-safe-svg-file-upload-rules' ),
 				'errorGeneric'      => __( 'An error occurred while processing your request.', 'codecaste-media-and-safe-svg-file-upload-rules' ),
 			)
 		);
@@ -170,7 +173,7 @@ class Admin {
 		if ( 'svg' === $active_tab ) {
 			$active_tab = 'rules';
 		}
-		if ( ! in_array( $active_tab, array( 'general', 'rules' ), true ) ) {
+		if ( ! in_array( $active_tab, array( 'general', 'rules', 'plugins' ), true ) ) {
 			$active_tab = 'general';
 		}
 
@@ -204,7 +207,7 @@ class Admin {
 							</svg>
 						</div>
 						<div>
-							<h1><?php esc_html_e( 'Media and Safe SVG File Upload Rules by CodeCaste', 'codecaste-media-and-safe-svg-file-upload-rules' ); ?></h1>
+							<h1><?php esc_html_e( 'Media and Safe SVG File Upload Rules', 'codecaste-media-and-safe-svg-file-upload-rules' ); ?></h1>
 							<p><?php esc_html_e( 'Central size limits, extension rules and SVG security.', 'codecaste-media-and-safe-svg-file-upload-rules' ); ?></p>
 						</div>
 					</div>
@@ -234,8 +237,11 @@ class Admin {
 					<button class="gupc-tab" role="tab" id="t-general" aria-controls="p-general" aria-selected="<?php echo 'general' === $active_tab ? 'true' : 'false'; ?>" tabindex="<?php echo 'general' === $active_tab ? '0' : '-1'; ?>">
 						<?php esc_html_e( 'General', 'codecaste-media-and-safe-svg-file-upload-rules' ); ?>
 					</button>
-					<button class="gupc-tab" role="tab" id="t-rules" aria-controls="p-rules" aria-selected="<?php echo 'general' !== $active_tab ? 'true' : 'false'; ?>" tabindex="<?php echo 'general' !== $active_tab ? '0' : '-1'; ?>">
+					<button class="gupc-tab" role="tab" id="t-rules" aria-controls="p-rules" aria-selected="<?php echo 'rules' === $active_tab ? 'true' : 'false'; ?>" tabindex="<?php echo 'rules' === $active_tab ? '0' : '-1'; ?>">
 						<?php esc_html_e( 'Extension rules', 'codecaste-media-and-safe-svg-file-upload-rules' ); ?> <span class="gupc-cnt" id="ruleCnt"><?php echo (int) $total_rules; ?></span>
+					</button>
+					<button class="gupc-tab" role="tab" id="t-plugins" aria-controls="p-plugins" aria-selected="<?php echo 'plugins' === $active_tab ? 'true' : 'false'; ?>" tabindex="<?php echo 'plugins' === $active_tab ? '0' : '-1'; ?>">
+						<?php esc_html_e( 'More Plugins', 'codecaste-media-and-safe-svg-file-upload-rules' ); ?>
 					</button>
 				</nav>
 
@@ -243,8 +249,9 @@ class Admin {
 				// Include panels.
 				include GUPC_PLUGIN_DIR . 'admin/views/general-settings.php';
 				include GUPC_PLUGIN_DIR . 'admin/views/extension-rules.php';
+				include GUPC_PLUGIN_DIR . 'admin/views/more-plugins.php';
 				?>
-				<div class="gupc-savebar">
+				<div class="gupc-savebar" id="gupcSavebar" <?php echo 'plugins' === $active_tab ? 'hidden' : ''; ?>>
 					<span><?php esc_html_e( 'Changes to all settings apply site-wide after saving.', 'codecaste-media-and-safe-svg-file-upload-rules' ); ?></span>
 					<button class="gupc-btn gupc-btn-primary" type="submit" form="fGeneral"><?php esc_html_e( 'Save settings', 'codecaste-media-and-safe-svg-file-upload-rules' ); ?></button>
 				</div>

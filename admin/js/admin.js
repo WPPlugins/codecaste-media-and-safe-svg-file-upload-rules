@@ -68,8 +68,16 @@
 				p.setAttribute('hidden', '');
 			}
 		});
+		var saveBar = $('#gupcSavebar');
+		if (saveBar) {
+			if (id === 'plugins') {
+				saveBar.setAttribute('hidden', '');
+			} else {
+				saveBar.removeAttribute('hidden');
+			}
+		}
 		var tabField = $('#gupcTab');
-		if (tabField) tabField.value = id;
+		if (tabField && id !== 'plugins') tabField.value = id;
 		if (history.replaceState) {
 			var url = new URL(window.location.href);
 			url.searchParams.set('tab', id);
@@ -801,6 +809,40 @@
 			history.replaceState(null, '', cleanUrl.toString());
 		}
 	}
+
+	/* ── Suggested plugins: install from WordPress.org ─────────────────── */
+	$$('.gupc-install-plugin', app).forEach(function(btn) {
+		btn.addEventListener('click', function() {
+			var slug = btn.getAttribute('data-slug');
+			if (!slug || btn.disabled || !window.wp || !window.wp.updates) {
+				return;
+			}
+			var original = btn.textContent;
+			btn.disabled = true;
+			btn.textContent = cfg.pluginInstalling || 'Installing...';
+
+			window.wp.updates.installPlugin({
+				slug: slug,
+				success: function(response) {
+					if (response && response.activateUrl) {
+						var link = document.createElement('a');
+						link.className = 'gupc-btn gupc-btn-primary';
+						link.href = response.activateUrl;
+						link.textContent = cfg.pluginActivate || 'Activate plugin';
+						btn.parentNode.replaceChild(link, btn);
+					} else {
+						btn.disabled = false;
+						btn.textContent = original;
+					}
+				},
+				error: function() {
+					btn.disabled = false;
+					btn.textContent = original;
+					toast(cfg.pluginFailed || 'Install failed.');
+				}
+			});
+		});
+	});
 
 	// Initial render
 	enhanceExtensionSelects($('#fAdd'));

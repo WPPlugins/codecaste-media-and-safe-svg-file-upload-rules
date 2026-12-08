@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Unused Media Usage Audit by CodeCaste">
+  <rect width="256" height="256" rx="40" fill="#0f766e"/>
+  <rect x="56" y="64" width="144" height="112" rx="12" fill="#fff"/>
+  <circle cx="92" cy="98" r="12" fill="#0f766e"/>
+  <path d="M68 164l34-36 24 24 20-20 42 32z" fill="#0f766e"/>
+  <circle cx="190" cy="184" r="34" fill="#fff" stroke="#0f766e" stroke-width="8"/>
+  <path d="M174 168l32 32m0-32l-32 32" stroke="#0f766e" stroke-width="9" stroke-linecap="round"/>
+</svg>

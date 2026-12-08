@@ -66,6 +66,7 @@ class Policy_Repository {
 			__( 'Video', 'codecaste-media-and-safe-svg-file-upload-rules' )      => array( 'mp4', 'm4v', 'mov', 'avi', 'wmv', 'webm', 'ogv', 'mkv', '3gp' ),
 			__( 'Audio', 'codecaste-media-and-safe-svg-file-upload-rules' )      => array( 'mp3', 'wav', 'ogg', 'm4a', 'flac', 'aac' ),
 			__( 'Archives', 'codecaste-media-and-safe-svg-file-upload-rules' )   => array( 'zip', 'rar', '7z', 'tar', 'gz' ),
+			__( 'Data files', 'codecaste-media-and-safe-svg-file-upload-rules' )    => array( 'json', 'xml' ),
 			__( 'Executables and scripts', 'codecaste-media-and-safe-svg-file-upload-rules' ) => array( 'exe', 'bat', 'sh', 'bin', 'msi', 'php', 'js', 'py' ),
 		);
 	}

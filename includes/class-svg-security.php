@@ -101,7 +101,8 @@ class SVG_Security {
 
 		$max_parse = (int) apply_filters( 'gupc_svg_max_parse_bytes', 5 * 1024 * 1024 );
 		$svg_limit = (int) Settings::get( 'svg_max_size_bytes', 1024 * 1024 );
-		if ( $svg_limit > 0 && $svg_limit < $max_parse ) {
+		// The SVG size setting decides the limit; the parse cap only applies when no limit is set.
+		if ( $svg_limit > 0 ) {
 			$max_parse = $svg_limit;
 		}
 		$file_size = filesize( $file_path );

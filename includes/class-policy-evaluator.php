@@ -175,6 +175,16 @@ class Policy_Evaluator {
 				$msg = $this->msg_too_large( $file_info, $svg_limit );
 				return Decision::reject( Decision::REASON_FILE_TOO_LARGE, $msg, $file_info, $svg_limit, 'rule_svg_size', $route );
 			}
+
+			// SVG size is governed only by the SVG size setting, never by the global default limit.
+			// An explicit block rule for the extension still wins.
+			$svg_rule = $this->repository->find_by_extension( $extension );
+			if ( $svg_rule && ! empty( $svg_rule['enabled'] ) && ! empty( $svg_rule['blocked'] ) ) {
+				$msg = $this->msg_blocked( $file_info );
+				return Decision::reject( Decision::REASON_EXTENSION_BLOCKED, $msg, $file_info, 0, $svg_rule['id'], $route );
+			}
+
+			return Decision::allow( $file_info, $svg_limit, 'rule_svg_size', $route, array( 'rule_type' => 'svg_size' ) );
 		}
 
 		// 3. Precedence Level 2: Explicit Block Rule

@@ -25,6 +25,24 @@ class Upload_Hooks {
 	private $validator;
 
 	/**
+	 * File types that WordPress does not allow by default. They are allowed only when an
+	 * administrator creates a (non-blocked) extension rule for them.
+	 *
+	 * @var array Extension => MIME type.
+	 */
+	const OPT_IN_MIMES = array(
+		'json' => 'application/json',
+		'xml'  => 'text/xml',
+	);
+
+	/**
+	 * Cached opt-in MIME map for this request.
+	 *
+	 * @var array|null
+	 */
+	private $opted_in = null;
+
+	/**
 	 * In-memory cache of already evaluated files in this request.
 	 *
 	 * @var array
@@ -51,6 +69,51 @@ class Upload_Hooks {
 		add_filter( 'wp_upload_bits', array( $this, 'filter_upload_bits' ), 10, 1 );
 		// phpcs:ignore WordPressVIPMinimum.Hooks.RestrictedHooks.upload_mimes -- Safe: SVG uploads are sanitized pre-storage.
 		add_filter( 'upload_mimes', array( $this, 'filter_upload_mimes' ), 10, 1 );
+		add_filter( 'wp_check_filetype_and_ext', array( $this, 'filter_check_filetype' ), 10, 5 );
+	}
+
+	/**
+	 * Opt-in file types (JSON, XML) that have an active, non-blocked rule.
+	 *
+	 * @return array Extension => MIME type.
+	 */
+	private function get_opted_in_mimes() {
+		if ( null === $this->opted_in ) {
+			$this->opted_in = array();
+			$rules          = ( new Policy_Repository() )->get_all();
+			foreach ( self::OPT_IN_MIMES as $ext => $mime ) {
+				if ( isset( $rules[ $ext ] ) && is_array( $rules[ $ext ] ) && empty( $rules[ $ext ]['blocked'] ) ) {
+					$this->opted_in[ $ext ] = $mime;
+				}
+			}
+		}
+		return $this->opted_in;
+	}
+
+	/**
+	 * Lets WordPress accept an opt-in file type whose content check could not match the MIME type.
+	 *
+	 * @param array       $data     Values for ext, type and proper_filename.
+	 * @param string      $file     Full path to the file.
+	 * @param string      $filename File name.
+	 * @param string[]    $mimes    Allowed MIME types.
+	 * @param string|bool $real_mime Detected MIME type.
+	 * @return array
+	 */
+	public function filter_check_filetype( $data, $file, $filename, $mimes, $real_mime = false ) {
+		if ( ! is_array( $data ) || ! empty( $data['ext'] ) ) {
+			return $data;
+		}
+		$extension = Policy_Evaluator::extract_extension( (string) $filename );
+		$opted_in  = $this->get_opted_in_mimes();
+		if ( '' !== $extension && isset( $opted_in[ $extension ] ) ) {
+			return array(
+				'ext'             => $extension,
+				'type'            => $opted_in[ $extension ],
+				'proper_filename' => false,
+			);
+		}
+		return $data;
 	}
 
 	/**
@@ -157,7 +220,7 @@ class Upload_Hooks {
 	}
 
 	/**
-	 * Adjusts allowed upload MIME types to include SVG only when enabled and safe.
+	 * Adjusts allowed upload MIME types: SVG only when enabled and safe, JSON/XML only when a rule exists.
 	 *
 	 * @param array $mimes Existing allowed MIME types.
 	 * @return array Modified MIME types.
@@ -169,6 +232,11 @@ class Upload_Hooks {
 		} else {
 			// Explicitly remove SVG if disabled by policy.
 			unset( $mimes['svg'], $mimes['svgz'] );
+		}
+
+		// JSON / XML: allowed only when an administrator created a non-blocked rule for them.
+		foreach ( $this->get_opted_in_mimes() as $ext => $mime ) {
+			$mimes[ $ext ] = $mime;
 		}
 		return $mimes;
 	}
