@@ -38,7 +38,8 @@ final class Settings {
 			'third_party_enforcement' => true,
 			'global_max_size_bytes' => 5 * self::BYTES_PER_MB, // 5 MB
 			'svg_enabled'           => false, // Disabled by default for security!
-			'svg_max_size_bytes'    => 1 * self::BYTES_PER_MB, // 1 MB
+			'svg_max_size_bytes'      => 1 * self::BYTES_PER_MB, // 1 MB
+			'ungroup_codecaste_menus' => false,
 		);
 	}
 
@@ -114,6 +115,9 @@ final class Settings {
 		if ( $clean['svg_max_size_bytes'] < 1 ) {
 			$clean['svg_max_size_bytes'] = $defaults['svg_max_size_bytes'];
 		}
+
+		// CodeCaste Folder Menu toggle (OFF = grouped under CodeCaste, ON = separate normal menus).
+		$clean['ungroup_codecaste_menus'] = ! empty( $input['ungroup_codecaste_menus'] ) && \GlobalUploadPolicyController\Admin\Menu_Folder::has_multiple_plugins();
 
 		return $clean;
 	}

@@ -2,9 +2,9 @@
 Contributors: codecaste
 Tags: upload restrictions, media restrictions, file size limit, file type restriction, safe svg
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -68,6 +68,11 @@ Yes. On each image extension rule you can set a maximum width and/or height usin
 
 == Changelog ==
 
+= 1.0.5 =
+* When two or more CodeCaste plugins are active, their admin menus are grouped under one CodeCaste folder.
+* Added a Separate Menus switch to show each CodeCaste plugin in its normal sidebar location.
+* Tested up to WordPress 7.2.
+
 = 1.0.4 =
 * Renamed plugin display name to "Media and Safe SVG File Upload Rules" (removed "by CodeCaste" from the title).
 * SVG uploads now respect only the SVG size setting, not the global default size limit.
@@ -95,6 +100,9 @@ Yes. On each image extension rule you can set a maximum width and/or height usin
 * Rules apply to the Media Library, REST API and sideloaded files.
 
 == Upgrade Notice ==
+
+= 1.0.5 =
+Groups CodeCaste plugin menus and adds a Separate Menus switch.
 
 = 1.0.4 =
 Display name updated; SVG size and image resolution handling improved.

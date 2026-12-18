@@ -816,3 +816,65 @@
 .gupc-suggest-actions .gupc-btn { text-decoration: none; }
 .gupc-suggest-learn { font-size: 13.5px; }
 .gupc-suggest-active { font-weight: 600; color: var(--ok); }
+
+/* CodeCaste Menu Display info mark & tooltip */
+.gupc-card-disabled { opacity: .65; }
+.gupc-card-head-inline { display: flex; align-items: center; gap: 8px; }
+.gupc-card-head-inline h2 { margin: 0; }
+.gupc-info-wrap {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	height: 20px;
+	border-radius: 999px;
+	border: 1.5px solid #cbd5e1;
+	background: #f8fafc;
+	color: #334155;
+	font-weight: 800;
+	font-size: 12px;
+	line-height: 1;
+	cursor: help;
+	flex-shrink: 0;
+	transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+.gupc-info-wrap:hover,
+.gupc-info-wrap:focus { background: var(--pri, #2563eb); border-color: var(--pri, #2563eb); color: #fff; outline: none; }
+.gupc-info-tooltip {
+	display: none;
+	position: absolute;
+	left: 50%;
+	bottom: calc(100% + 10px);
+	transform: translateX(-50%);
+	width: 280px;
+	padding: 10px 12px;
+	background: #fff;
+	color: #1f2937;
+	border: 1px solid #d1d5db;
+	border-radius: 10px;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 1.45;
+	box-shadow: 0 14px 30px -8px rgba(0, 0, 0, .25);
+	z-index: 9999;
+	pointer-events: none;
+}
+.gupc-info-tooltip strong { display: block; margin-bottom: 4px; font-size: 12.5px; color: #111827; }
+.gupc-info-wrap:hover .gupc-info-tooltip,
+.gupc-info-wrap:focus .gupc-info-tooltip { display: block; }
+
+/* Separate Menus autosave switch */
+.gupc-folder-box {
+	margin-top: 16px;
+	padding: 14px 18px;
+	background: #fff;
+	border: 1px solid var(--line, #e5e7eb);
+	border-radius: 14px;
+	max-width: 420px;
+}
+.gupc-folder-box.is-disabled { opacity: .65; }
+.gupc-folder-row { display: flex; align-items: center; gap: 10px; }
+.gupc-folder-title { font-weight: 600; font-size: 14px; }
+.gupc-folder-row .gupc-sw { margin-left: auto; }
+.gupc-folder-desc { margin: 6px 0 0; color: var(--mute, #6b7280); font-size: 12.5px; }

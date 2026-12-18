@@ -43,6 +43,7 @@ class Admin_Actions {
 	 */
 	public function init() {
 		add_action( 'admin_post_gupc_save_settings', array( $this, 'handle_save_settings' ) );
+		add_action( 'admin_post_gupc_toggle_folder', array( $this, 'handle_toggle_folder' ) );
 		add_action( 'admin_post_gupc_save_rule', array( $this, 'handle_save_rule' ) );
 		add_action( 'admin_post_gupc_delete_rule', array( $this, 'handle_delete_rule' ) );
 		add_action( 'admin_post_gupc_toggle_rule', array( $this, 'handle_toggle_rule' ) );
@@ -187,8 +188,8 @@ class Admin_Actions {
 		$third_party_checked = ! empty( $_POST['gupc_settings']['third_party_enforcement'] );
 		if ( $is_submitted ) {
 			$raw_data['third_party_enforcement'] = $third_party_checked;
-			$raw_data['enforcement_enabled'] = $is_checked;
-			$raw_data['svg_enabled']         = $svg_checked;
+			$raw_data['enforcement_enabled']     = $is_checked;
+			$raw_data['svg_enabled']             = $svg_checked;
 		}
 
 		Settings::save( $raw_data );
@@ -201,6 +202,29 @@ class Admin_Actions {
 				'page'     => Admin::MENU_SLUG,
 				'tab'      => $tab,
 				'gupc_msg' => 'settings_saved',
+			),
+			admin_url( 'admin.php' )
+		);
+		$this->redirect_and_exit( $redirect );
+	}
+
+	/**
+	 * Autosave the "Separate Menus" switch on its own, without touching other settings.
+	 *
+	 * @return void
+	 */
+	public function handle_toggle_folder() {
+		$this->assert_authorized( 'gupc_toggle_folder_nonce' );
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Validated in assert_authorized().
+		$ungroup = ! empty( $_POST['ungroup_codecaste_menus'] ) && Menu_Folder::has_multiple_plugins();
+		Settings::save( array( 'ungroup_codecaste_menus' => $ungroup ) );
+
+		$redirect = add_query_arg(
+			array(
+				'page'     => Admin::MENU_SLUG,
+				'tab'      => 'general',
+				'gupc_msg' => $ungroup ? 'menus_separate' : 'menus_grouped',
 			),
 			admin_url( 'admin.php' )
 		);

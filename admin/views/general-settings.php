@@ -73,4 +73,40 @@ $gupc_split_global = Settings::split_bytes( (int) $gupc_settings['global_max_siz
 
 		<input type="hidden" name="gupc_tab" id="gupcTab" value="<?php echo esc_attr( $active_tab ); ?>">
 	</form>
+
+	<?php
+	$gupc_cc_multi   = \GlobalUploadPolicyController\Admin\Menu_Folder::has_multiple_plugins();
+	$gupc_cc_ungroup = $gupc_cc_multi && ! empty( $gupc_settings['ungroup_codecaste_menus'] );
+	?>
+	<div class="gupc-folder-box<?php echo $gupc_cc_multi ? '' : ' is-disabled'; ?>">
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+			<input type="hidden" name="action" value="gupc_toggle_folder">
+			<?php wp_nonce_field( 'gupc_toggle_folder_nonce' ); ?>
+			<input type="hidden" name="ungroup_codecaste_menus" value="0">
+			<div class="gupc-folder-row">
+				<span class="gupc-folder-title"><?php esc_html_e( 'Separate Menus', 'codecaste-media-and-safe-svg-file-upload-rules' ); ?></span>
+				<span class="gupc-info-wrap" tabindex="0" aria-label="<?php esc_attr_e( 'What does this switch do?', 'codecaste-media-and-safe-svg-file-upload-rules' ); ?>">
+					<span class="gupc-info-mark" aria-hidden="true">!</span>
+					<span class="gupc-info-tooltip" role="tooltip">
+						<strong><?php esc_html_e( 'What does this switch do?', 'codecaste-media-and-safe-svg-file-upload-rules' ); ?></strong>
+						<?php esc_html_e( 'When OFF (default), all active CodeCaste plugins are grouped inside one CodeCaste folder menu. Turn ON to show each plugin separately in its normal sidebar location. Only works when 2 or more CodeCaste plugins are active.', 'codecaste-media-and-safe-svg-file-upload-rules' ); ?>
+					</span>
+				</span>
+				<label class="gupc-sw">
+					<span class="gupc-sr"><?php esc_html_e( 'Show CodeCaste plugins separately', 'codecaste-media-and-safe-svg-file-upload-rules' ); ?></span>
+					<input type="checkbox" name="ungroup_codecaste_menus" value="1" <?php checked( $gupc_cc_ungroup ); ?> <?php disabled( ! $gupc_cc_multi ); ?> onchange="this.form.submit();">
+					<i></i>
+				</label>
+			</div>
+			<p class="gupc-folder-desc">
+				<?php
+				if ( $gupc_cc_multi ) {
+					esc_html_e( 'OFF = CodeCaste folder. ON = normal menus.', 'codecaste-media-and-safe-svg-file-upload-rules' );
+				} else {
+					esc_html_e( 'Needs 2+ active CodeCaste plugins.', 'codecaste-media-and-safe-svg-file-upload-rules' );
+				}
+				?>
+			</p>
+		</form>
+	</div>
 </section>

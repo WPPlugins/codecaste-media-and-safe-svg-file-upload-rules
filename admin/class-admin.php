@@ -53,6 +53,7 @@ class Admin {
 	 */
 	public function init() {
 		add_action( 'admin_menu', array( $this, 'register_menu' ) );
+		add_action( 'admin_menu', array( Menu_Folder::class, 'group_menus' ), 99999 );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_action( 'admin_notices', array( $this, 'render_notices' ) );
 		$this->actions->init();
@@ -141,6 +142,8 @@ class Admin {
 
 		$messages = array(
 			'settings_saved' => array( 'success', __( 'Settings saved successfully.', 'codecaste-media-and-safe-svg-file-upload-rules' ) ),
+			'menus_separate' => array( 'success', __( 'CodeCaste plugins are now shown in their normal menu locations.', 'codecaste-media-and-safe-svg-file-upload-rules' ) ),
+			'menus_grouped'  => array( 'success', __( 'CodeCaste plugins are now grouped under the CodeCaste menu.', 'codecaste-media-and-safe-svg-file-upload-rules' ) ),
 			'rule_saved'     => array( 'success', __( 'Extension rule saved successfully.', 'codecaste-media-and-safe-svg-file-upload-rules' ) ),
 			'rule_deleted'   => array( 'success', __( 'Extension rule deleted successfully.', 'codecaste-media-and-safe-svg-file-upload-rules' ) ),
 			'rule_toggled'   => array( 'success', __( 'Rule status updated.', 'codecaste-media-and-safe-svg-file-upload-rules' ) ),
